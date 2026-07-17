@@ -27,9 +27,12 @@ review articles get a Korean-only note under `ko/reviews/`. This vault reuses th
 YAML frontmatter (all notes):
 ```
 ---
-tags: [YYYY-MM, <TopicTag>]              # add RawDataAvailable when the paper deposited its own raw data
+tags:                                    # block-list form; add RawDataAvailable when the paper deposited its own raw data
+  - YYYY-MM                              # journal-club month (from the source PDF's month folder)
+  - date/YYYY-MM-DD                      # presentation date (nested)
+  - presenter/XX                         # presenter initials (nested)
 extract: YYYY-MM-DD
-extract_file: extract/YYYY-MM-DD_pNN.txt
+extract_file: extract/YYYY-MM.txt
 raw_data:                                # optional; self-deposited accessions only (omit if none)
   - "GEO: GSE######"
 log:
@@ -37,8 +40,15 @@ log:
   - "YYYY-MM-DD · edit · <Model> (<Tool>) · <what changed>"
 ---
 ```
-- `tags` carries the extraction month (`YYYY-MM`) plus an optional **topic tag** that groups the
-  note by subject or journal-club theme.
+- `tags` uses the YAML **block-list** form (one `  - ` per line) and carries three journal-club tags:
+  - **`YYYY-MM`** — the journal-club month, taken from the source PDF's month folder (`ko/pdf/YYYY_MM/`).
+  - **`date/YYYY-MM-DD`** — the **presentation date**, a nested tag parsed from the filename date token
+    (`MMDD` within the folder's year, or a 6-digit `YYMMDD`).
+  - **`presenter/XX`** — a nested tag for the **presenter**, the uppercase initials in the filename
+    (`{MMDD}_{PRESENTER}_…`). e.g. `presenter/AH`, `presenter/CJW`.
+  - Omit the `date/` and/or `presenter/` tag only when the source filename lacks that token.
+  - An optional **topic tag** (e.g. `SingleCell`) and the `RawDataAvailable` attribute tag may be added
+    alongside these.
 - `extract_file` points to the split extract part that holds this paper's source text;
   find the block inside that file by the anchor `===== <note-stem> =====`.
 - `raw_data` (optional) lists the paper's **own deposited** raw-data accessions
@@ -95,14 +105,14 @@ pipeline is:
 3. **Write the note from the extracted text.** Read the extracted text and fill the section
    template (original research vs review), add the topic tag, and end with the provenance footer.
 4. **Consolidate & link.** Merge the per-paper extracted text into a date-stamped, ~2 MB-split
-   `extract/YYYY-MM-DD_pNN.txt` with a `===== <note-stem> =====` anchor per paper, then point each
-   note's `extract_file` frontmatter at the part that holds it (see below).
+   `extract/YYYY-MM.txt` (per journal-club month) with a `===== <note-stem> =====` anchor per paper,
+   then point each note's `extract_file` frontmatter at the file that holds it (see below).
 
 ## Extracted text & PDF organization
 
-- **`extract/`** (git-tracked): source PDF text consolidated per extraction date, split into
-  ~2 MB parts `extract/YYYY-MM-DD_pNN.txt`. Each paper is one block delimited by
-  `===== <note-stem> =====`. This is the provenance record for the notes.
+- **`extract/`** (git-tracked): source PDF text consolidated per journal-club month as
+  `extract/YYYY-MM.txt` (split into `extract/YYYY-MM_pNN.txt` if a month exceeds ~2 MB). Each paper
+  is one block delimited by `===== <note-stem> =====`. This is the provenance record for the notes.
 - **`ko/pdf/`** (gitignored working dir): raw PDFs. Once a note is written, the PDF is moved to
   `ko/pdf/done/` (review PDFs to `ko/pdf/done/review/`), renamed to match its note stem.
   PDFs left directly under `ko/pdf/` are not yet noted (off-topic or to-review).
@@ -128,7 +138,14 @@ pipeline is:
 1. Always maintain the bilingual mirror — when adding/editing an article in one language, update the corresponding file in the other language
 2. Filename convention: `{FirstAuthor}{Year}_{Journal}_{Keyword}.md` (e.g., `Anderson2016_Nature_SCI+Mouse+Astrocytes.md`). The `_{Keyword}` topic suffix is expected; join multiple terms with `+`. Journal uses a standard abbreviation (`NatComm`, `CellRep`, `eLife`, …)
 3. When adding a new article, create both `en/articles/{stem}.md` and `ko/articles/{stem}.md` with the same structure; reviews go to `ko/reviews/{stem}.md` (ko only)
-3a. Tag every note with the `YYYY-MM` extraction month plus an optional topic tag, e.g. `tags: [2026-07, SingleCell]`
+3a. Tag every note (block-list form) with three journal-club tags derived from the source PDF: the `YYYY-MM` month (from the `ko/pdf/YYYY_MM/` folder), the presentation date as a nested `date/YYYY-MM-DD` tag (parsed from the filename `MMDD`/`YYMMDD` token), and the presenter as a nested `presenter/XX` tag (the uppercase initials in `{MMDD}_{PRESENTER}_…`). Omit `date/`/`presenter/` only if the filename lacks that token; an optional topic tag and `RawDataAvailable` may be added alongside. Example:
+
+```yaml
+tags:
+  - 2026-06
+  - date/2026-06-15
+  - presenter/DW
+```
 3b. Whenever an agent creates or modifies a note, append one entry to the `log` frontmatter list: `"<YYYY-MM-DD> · <action> · <Model> (<Tool>)[ · <what changed>]"` (append at the end, never rewrite prior entries). This applies to content edits, renames, retags, and frontmatter changes — not to no-op reads.
 4. Do not modify files under `tools/` — that is a separate submodule repository
 5. Do not modify `.obsidian/workspace.json` (per-machine state, gitignored)
