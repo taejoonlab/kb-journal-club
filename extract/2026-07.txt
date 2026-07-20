@@ -6539,3 +6539,1579 @@ the rat cortex after diffuse brain injury. Sci. Rep. 7, 13211. https://doi.
 org/10.1038/s41598-017-135
 
 =====
+
+===== Moon2019_NatBiotechnol_PHATE+SingleCell =====
+
+Articles
+https://doi.org/10.1038/s41587-019-0336-3
+1Department of Mathematics and Statistics, Utah State University, Logan, UT, USA. 2Cardiovascular Research Center, section Cardiology, Department 
+of Internal Medicine, Yale University, New Haven, CT, USA. 3Department of Computer Science, Yale University, New Haven, CT, USA. 4School of Basic 
+Medicine, Qingdao University, Qingdao, China. 5Yale Stem Cell Center, Department of Genetics, Yale University, New Haven, CT, USA. 6Computational 
+Biology and Bioinformatics Program, Yale University, New Haven, CT, USA. 7Department of Genetics, Yale University, New Haven, CT, USA. 8Department 
+of Computational Mathematics, Science and Engineering, Michigan State University, East Lansing, MI, USA. 9Department of Mathematics, Michigan State 
+University, East Lansing, MI, USA. 10Applied Mathematics Program, Yale University, New Haven, CT, USA. 11Department of Genetics, Center for Molecular 
+Medicine, University of Georgia, Athens, GA, USA. 12Department of Mathematics and Statistics, Université de Montréal, Montréal, Quebec, Canada. 
+13Mila—Quebec Artificial Intelligence Institute, Montréal, Quebec, Canada. 14These authors contributed equally: Kevin R. Moon, David van Dijk, Zheng 
+Wang, Scott Gigante. 15These authors jointly supervised this work: Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy. *e-mail: natalia.ivanova@uga.edu; 
+guy.wolf@umontreal.ca; smita.krishnaswamy@yale.edu
+H
+igh-dimensional, high-throughput data are accumulating at 
+a staggering rate, especially of biological systems measured 
+using single-cell transcriptomics and other genomic and 
+epigenetic assays. Because humans are visual learners, it is impor-
+tant that these datasets are presented to researchers in intuitive ways 
+to understand both the overall shape and the fine granular structure 
+of the data. This is especially important in biological systems, where 
+structure exists at many different scales and a faithful visualization 
+can lead to hypothesis generation.
+There are many dimensionality-reduction methods for visu-
+alization1–11, of which the most commonly used are principal-
+component analysis (PCA)11 and t-distributed stochastic neighbor 
+embedding (t-SNE)1–3. However, these methods are suboptimal 
+for exploring high-dimensional biological data. First, such meth-
+ods tend to be sensitive to noise. Biomedical data is generally very 
+noisy, and methods like PCA and Isomap4 fail to explicitly remove 
+this noise for visualization, rendering fine-grained local structure 
+impossible to recognize. Second, nonlinear visualization methods 
+such as t-SNE often scramble the global structure in data. Third, 
+many dimensionality-reduction methods (for example, PCA and 
+diffusion maps) fail to optimize for two-dimensional (2D) visual-
+ization as they are not specifically designed for visualization.
+Furthermore, common implementations of dimensionality-
+reduction methods often lack computational scalability. The vol-
+ume of biomedical data being generated is growing at a scale that far 
+outpaces Moore’s law. State-of-the-art methods such as multidimen-
+sional scaling (MDS) and t-SNE were originally presented (see refs. 1,7) 
+as proofs-of-concept with somewhat naive implementations, which 
+do not scale well to datasets with hundreds of thousands, let alone 
+millions, of data points owing to speed or memory constraints. 
+Although some heuristic improvements may be made3,8, most avail-
+able packages still follow the original implementation and thus 
+cannot run on big data, which severely limits the usability of these 
+methods in the medium-to-long term.
+Finally, we note that some methods try to alleviate visualiza-
+tion challenges by directly imposing a fixed geometry or intrinsic 
+structure on the data. However, methods that impose a structure 
+on the data generally have no way of alerting the user whether 
+the structural assumption is correct. For example, any data will be 
+transformed to fit a tree with Monocle212 or clusters with t-SNE. 
+While such methods are useful for data that fit their prior assump-
+tions, they can generate misleading results otherwise, and are often 
+ill suited for hypothesis generation or data exploration.
+To address the above concerns, we have designed a dimensional-
+ity-reduction method for visualization named potential of heat dif-
+fusion for affinity-based transition embedding (PHATE). PHATE 
+generates a low-dimensional embedding specific for visualization, 
+which provides an accurate, denoised representation of both local 
+and global structure of a dataset in the required number of dimen-
+sions without imposing any strong assumptions on the structure of 
+the data, and is highly scalable both in memory and runtime. To 
+achieve this, we combine ideas from manifold learning, informa-
+tion geometry and data-driven diffusion geometry, and integrate 
+them with current state-of-the-art methods. The result is that 
+Visualizing structure and transitions in  
+high-dimensional biological data
+Kevin R. Moon1,14, David van Dijk   2,3,14, Zheng Wang4,5,14, Scott Gigante   6,14, Daniel B. Burkhardt   7, 
+William S. Chen7, Kristina Yim7, Antonia van den Elzen7, Matthew J. Hirn   8,9, Ronald R. Coifman10, 
+Natalia B. Ivanova   11,15*, Guy Wolf   12,13,15* and Smita Krishnaswamy   3,7,15*
+The high-dimensional data created by high-throughput technologies require visualization tools that reveal data structure and 
+patterns in an intuitive form. We present PHATE, a visualization method that captures both local and global nonlinear struc-
+ture using an information-geometric distance between data points. We compare PHATE to other tools on a variety of artificial 
+and biological datasets, and find that it consistently preserves a range of patterns in data, including continual progressions, 
+branches and clusters, better than other tools. We define a manifold preservation metric, which we call denoised embedding 
+manifold preservation (DEMaP), and show that PHATE produces lower-dimensional embeddings that are quantitatively better 
+denoised as compared to existing visualization methods. An analysis of a newly generated single-cell RNA sequencing dataset 
+on human germ-layer differentiation demonstrates how PHATE reveals unique biological insight into the main developmental 
+branches, including identification of three previously undescribed subpopulations. We also show that PHATE is applicable to a 
+wide variety of data types, including mass cytometry, single-cell RNA sequencing, Hi-C and gut microbiome data.
+Corrected: Author Correction
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1482
+Articles
+NATuRE BioTECHnology
+high-dimensional and nonlinear structures, such as clusters, non-
+linear progressions and branches, become apparent in two or three 
+dimensions and can be extracted for further analysis (Fig. 1a).
+We develop a new metric called DEMaP to quantify the abil-
+ity of an embedding to preserve denoised manifold distances, we 
+show that PHATE consistently outperforms 11 other methods on 
+synthetically generated data with known ground truth. We also use 
+PHATE to visualize several biological and non-biological real-world 
+datasets, showing the capacity of PHATE to visualize datasets with 
+many different underlying structures including trajectories, clus-
+ters, disconnected and intersecting manifolds, and more (Fig. 1). To 
+demonstrate the ability of PHATE to reveal new biological insights, 
+we apply PHATE to a newly generated single-cell RNA sequenc-
+ing (scRNA-seq) dataset of human embryonic stem cells grown as 
+embryoid bodies over a period of 27 d to observe differentiation 
+into diverse cell lineages. PHATE successfully captures all known 
+branches of development within this system as well as differentia-
+tion pathways, and enables the isolation of rare populations on the 
+basis of surface markers, which we validate experimentally.
+Results
+Visualizing complex, high-dimensional data in a way that is both 
+easy to understand and faithful to the data is a difficult task. Such a 
+visualization method needs to preserve local and global structure in 
+the high-dimensional data, denoise the data so that the underlying 
+structure is clearly visible and preserve as much information as pos-
+sible in low (two to three) dimensions. Additionally, a visualization 
+method should be robust in the sense that the revealed structure of 
+the data is insensitive to user configurations of the algorithm and 
+scalable to the large sizes of modern data.
+Popular dimensionality-reduction methods are deficient in one 
+or more of these attributes. For example, t-SNE1 focuses on pre-
+serving local structure, often at the expense of the global struc-
+ture (Fig. 1b,c), while PCA focuses on preserving global structure 
+at the expense of the local structure (Fig. 1b,c). Although PCA is 
+often used for denoising as a preprocessing step, both PCA and 
+t-SNE provide noisy visualizations when the data is noisy, which can 
+obscure the structure of the data (Fig. 1b,c). By contrast, diffusion 
+maps13 effectively denoise data and learn the local and global struc-
+ture. However, diffusion maps typically encode this information in 
+higher dimensions14, which are not amenable to visualization, and 
+can introduce distortions in the visualization under certain condi-
+tions (Supplementary Figs. 1 and 2).
+PHATE is designed to overcome these weaknesses and provide 
+a visualization that preserves the local and global structure of the 
+data, denoises the data and presents as much information as possi-
+ble into low dimensions. There are three major steps in the PHATE 
+algorithm (Fig. 2):
+	1.	
+Encode local data information via local similarities (Fig. 2a–c). 
+For some data types, such as Hi-C chromatin conformation 
+maps15, the local relationships are encoded directly in the meas-
+urements. However, for most data types, the local similarities 
+must be learned. We assume that component-wise, the data are 
+well-modeled as lying on a manifold. Effectively this means that 
+local relationships between data points, even when noisy, are 
+meaningful with respect to the overall structure of the data, as 
+they can be chained together to learn global relationships along 
+the manifold. We apply a kernel function that we developed 
+(called the α-decay kernel) to Euclidean distances to accurately 
+encode the local structure of the data even when the data are not 
+uniformly sampled along the underlying manifold structure.
+	2.	
+Encode global relationships in data using the potential dis-
+tance (Fig. 2d,e). Diffusing through data is a concept that was 
+popularized in the derivation of diffusion maps13. Diffusion 
+is performed by first transforming the local similarities into 
+probabilities that measure the probability of transitioning from 
+one data point to another in a single step of a random walk 
+and then powering this operator to t steps to give t-step walk 
+probabilities. Thus, both the local and global manifold distanc-
+es are represented in the newly-calculated multistep transition 
+probabilities, which are referred to as the diffusion probabili-
+ties. For example, two points that have multiple potential short 
+paths that connect them will have a higher diffusion probability 
+than two points that either have only long paths or relatively 
+few paths connecting them. By considering all possible random 
+walks, the diffusion process also denoises the data by down-
+weighting spurious paths created by noise. However, directly 
+embedding the diffusion probabilities into two and three di-
+mensions via eigenvalue decomposition results in either a loss 
+of information (Supplementary Fig. 1) or an unstable embed-
+ding (Supplementary Figs. 2a and 3d, respectively). In PHATE 
+we interpret the diffusion probability of each point to all other 
+points as the ‘global context of the data point’, and derive an 
+information-theoretic potential distance between each pair of 
+cells that compares the entire global context. Potential distance 
+is computed as a divergence between the associated diffusion 
+probability distributions of the two cells to all other cells. Thus 
+the relationship of each cell to both near neighbors and distant 
+points is accounted for in this distance. Notably, many diver-
+gences use a sublinear transformation of probability distribu-
+tions (such as a log-scale transformation), which prevents near-
+est neighbors from dominating the distance.
+	3.	
+Embed potential distance information into low dimensions for 
+visualization (Fig. 2e–f). The information in the potential dis-
+tances are then squeezed into low dimensions for visualization 
+via metric MDS, which creates an embedding by matching the 
+distances in the low-dimensional space to the input distances. 
+Unlike PCA, this ensures that all variability is squeezed into 
+two dimensions for a maximally informative embedding.
+These steps are outlined in Table 1. All of these steps are neces-
+sary to create a good visualization that preserves local and global 
+structure in the high-dimensional data, denoises the data and pres-
+ents as much information as possible in low dimensions. Further 
+details on all of the steps of PHATE are included in the Methods, 
+Supplementary Table 1 and Supplementary Note 1. PHATE is also 
+robust to the choice of parameters (Methods; Supplementary Fig. 
+4) and produces the same results every time it is run, regardless of 
+random seed (Supplementary Fig. 5).
+In addition to the exact computation of PHATE, we developed 
+an efficient and scalable version of PHATE that produces near-iden-
+tical results. In this version, PHATE uses landmark subsampling, 
+sparse matrices and randomized matrix decompositions. For more 
+details on the scalability of PHATE see the Methods, Supplementary 
+Table 2 and Supplementary Fig. 6, which shows the fast runtime of 
+PHATE on datasets of different sizes, including a dataset of 1.3 mil-
+lion cells (2.5 h) and a network of 1.8 million nodes (12 min).
+Extracting information from PHATE. PHATE embeddings con-
+tain a large amount of information on the structure of the data, 
+namely, local transitions, progressions, branches or splits in pro-
+gressions and end states of progression. Here we present new meth-
+ods that provide suggested end points, branch points and branches 
+on the basis of the information from higher-dimensional PHATE 
+embeddings (Fig. 3). These may not always correspond to real deci-
+sion points, but provide an annotation to aid the user in interpreting 
+the PHATE visual.
+• 
+Branch-point identification with local intrinsic dimensionality. 
+In biological data, branch points often encapsulate switch-like 
+decisions where cells sharply veer towards one of a small number 
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1483
+Articles
+NATuRE BioTECHnology
+of fates (Supplementary Fig. 7a). Identifying branch points is 
+of critical importance for analyzing such decisions. We make a 
+key observation that most points in PHATE plots of biological 
+data lie on low-dimensional progressions with some noise as 
+demonstrated in Fig. 3a. As branch points lie at the intersections of 
+such progressions, they have higher local intrinsic dimensionality 
+PC 1
+PC 2
+t-SNE 1
+t-SNE 2
+PHATE 2
+PC 1
+Chromosome conformation
+(Hi-C)
+Human microbiome
+(metagenomics)
+PC 2
+t-SNE 1
+t-SNE 2
+PHATE 2
+PHATE 2
+Stem 
+cells
+Colony in
+suspension
+Endoderm
+Mesoderm
+Ectoderm
+Embryoid body
+Cardiac
+Progenitors
+Neural
+Hematopoietic
+Cells
+Genes
+Stem cells
+a
+b
+c
+d
+System with latent structure
+Mature cells
+Artificial tree
+PCA
+t-SNE
+PCA
+t-SNE
+PHATE 2
+High-dimensional
+measurements
+PHATE visualization
+PHATE 1
+PHATE 1
+PHATE
+ESC
+Mesendoderm
+Neuroectoderm
+NCC progenitors
+Neural progenitors
+Heart progenitors
+Ectomesenchymal
+progenitors
+Days
+24, 27
+18, 21
+12, 15
+6, 9
+0, 3
+PHATE 1
+PHATE 1
+iPSC
+(CyTOF)
+X
+22
+20
+18
+16
+14
+12
+10
+8
+6
+4
+2
+1
+0
+21
+20
+19
+18
+17
+16
+15
+14
+13
+12
+11
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+PHATE
+Embryoid bodies
+(scRNA-seq)
+PHATE 1
+PHATE 2
+PHATE 1
+Chromosome
+Day
+PHATE 2
+Oral
+Skin
+Gut
+Prevotella
+Firmicutes
+Verrucomicrobia
+Bacteroides
+Skin
+Oral
+Fecal
+Fig. 1 | Overview of PHATE and its ability to reveal structure in data. a, Conceptual figure demonstrating the progression of stem cells into different cell 
+types and the corresponding high-dimensional single-cell measurements rendered as a visualization by PHATE. b, Left, a 2D drawing of an artificial tree 
+with color-coded branches. Data is uniformly sampled from each branch in 60 dimensions with Gaussian noise added (Methods). Right, comparison of 
+PCA, t-SNE and the PHATE visualizations for the high-dimensional artificial tree data. PHATE is best at revealing global and branching structure in the 
+data. In particular, PCA cannot reveal fine-grained local features such as branches while t-SNE breaks the structure apart and shuffles the broken pieces 
+within the visualization. See Supplementary Fig. 3 for more comparisons of artificial data. c, Comparison of PCA, t-SNE and the PHATE visualizations 
+for new EB data showing similar trends as in b. d, PHATE applied to various datatypes. Left, PHATE on human microbiome data shows clear distinctions 
+between skin, oral and fecal samples, as well as different enterotypes within the fecal samples. Middle, PHATE on Hi-C chromatin conformation data 
+shows the global structure of chromatin57. The embedding is colored by the different chromosomes. Right, PHATE on iPSC CyTOF data. The embedding is 
+colored by time after induction. See Figs. 5 and Supplementary Figs. 8, 10 and 11 for more applications to real data.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1484
+Articles
+NATuRE BioTECHnology
+and can thus be identified by estimating the local intrinsic 
+dimension. Figure 3a shows that points of intersection in the 
+artificial tree data indeed have higher local intrinsic dimension-
+ality than points on branches.
+• 
+End-point identification with diffusion extrema. We identify end 
+points in the PHATE embedding as those that are least central 
+and most distinct by computing the eigenvector centrality and 
+the distinctness of a cellular state relative to the general data by 
+considering the minima and maxima of diffusion eigenvectors 
+(Fig. 3a) as motivated by ref. 16. After identifying branch points 
+and end points, the remaining points are assigned to branches 
+between two branch points or between a branch point and an 
+end point using an approach that is based on a previously devel-
+oped branch-point-detection method14, which compares the 
+correlation and anticorrelation of neighborhood distances. Fig-
+ure 3a gives a visual demonstration of this approach and details 
+are given in the Methods. Figure 3b shows the results of our 
+approach to identifying branch points, end points and branches 
+on an artificial tree dataset, an scRNA-seq dataset of bone mar-
+row17 and an induced pluripotent stem cell (iPSC) cytometry by 
+time of flight (CyTOF) dataset18. Our procedure identifies the 
+branches on the artificial tree perfectly and defines biologically 
+meaningful branches on the other two datasets, which we will 
+use for data exploration.
+Comparison of PHATE to other methods. Here we compare 
+PHATE to multiple dimensionality-reduction methods. We provide 
+a
+f
+e
+d
+b
+c
+...
+...
+Distances
+Affinities
+Diffusion probabilities
+Informational distance
+Embed information
+distance with MDS
+z
+y
+x
+Near
+Far
+Equidistant
+w
+Cell1
+Celln
+Cell2
+Molecular counts
+Gene1
+Gene2
+Genem
+distij = √‖Celli – Cellj‖2
+distij
+affij
+distij = √‖log Pi – log Pj‖2
+Kernel
+Distance
+Affinity
+P = [Normalized affinities]t
+Data
+PHATE
+Fig. 2 | a,b, Data (a) and Euclidean distances (b); data points are colored by their Euclidean distance to the highlighted point. c, Markov-normalized affinity 
+matrix; distances are transformed to local affinities via a kernel function and then normalized to a probability distribution. Data points are colored by the 
+probability of transitioning from the highlighted point in a single-step random walk. d, Diffusion probabilities; the normalized affinities are diffused to 
+denoise the data and learn long-range relationships between points. Data points are colored by the probability of transitioning from the highlighted point in 
+a t-step random walk. e, Informational distance; an informational distance (for example, the potential distance) that measures the dissimilarity between the 
+diffused probabilities is computed. The informational distance is better suited for computing differences between probabilities than the Euclidean distance. 
+f, The final PHATE embedding; the informational distances are embedded into low dimensions using MDS. Note that distances or affinities can be directly 
+input to the appropriate step in cases of connectivity data. Therefore, the Euclidean distance or our constructed affinities can be replaced with distances or 
+affinities that best describe the data. For example, in Supplementary Fig. 11d we replace our affinity matrix with the Facebook connectivity matrix.
+Table 1 | General steps in the PHATE algorithm
+Input: Data matrix, algorithm parameters (Methods)
+Output: The PHATE visualization
+(1) Compute the pairwise distances from the data matrix.
+(2) Transform the distances to affinities to encode local information.
+(3) Learn global relationships via the diffusion process.
+(4) Encode the learned relationships using the potential distance.
+(5) Embed the potential distance information into low dimensions for 
+visualization.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1485
+Articles
+NATuRE BioTECHnology
+quantitative comparisons on simulated data where the ground truth 
+is known, and provide a qualitative comparison using both simu-
+lated and real biological data.
+Quantitative comparisons. Quantifying the accuracy of a dimen-
+sionality reduction for visualization is an open problem in machine 
+learning19–21 as it is generally impossible to greatly reduce the dimen-
+sionality of a dataset without loss of information. To quantify the 
+quality of a visualization, we needed a metric that judged whether 
+a method preserves the information that is necessary for visual 
+understanding. Previous work has focused on preserving pairwise 
+distances or local neighborhoods5,22,23. However, these quantifica-
+tions are not strictly desirable. For example, classical MDS is ana-
+lytically the optimal solution to pairwise distance preservation in n 
+dimensions7. However, MDS, as is visible in Supplementary Figs. 3 
+and 8, often does not produce clear or insightful visualizations for 
+complex, nonlinear data. On the other hand, preserving local neigh-
+borhoods is the basis of the objective function for t-SNE1, which 
+fails to incorporate global structure and is hence insufficient for our 
+purposes (Supplementary Fig. 3).
+Previous work has also emphasized the utility of geodesic dis-
+tances in computing both dimensionality reductions4 and associ-
+ated metrics20. Similar computations have been used to compare the 
+output of trajectory-inference algorithms24. However, this metric 
+is insufficient for our use for two reasons: (1) unlike in trajectory 
+inference, the raw data is noisy, and we wish to quantify the abil-
+ity of a visualization method to denoise the data; and (2) geode-
+sic distances on low-dimensional visualizations fail to capture the 
+inherent meaning of curvature. As visualizations do not suffer from 
+the curse of dimensionality, we are able instead to use Euclidean 
+distances, which capture the difference between straight and curved 
+lines and which are also meaningful to the human eye.
+Hence, to quantitatively compare PHATE to other visualization 
+methods, we formulated the DEMaP metric. DEMaP is designed to 
+encapsulate the desirable properties of a dimensionality-reduction 
+method that is intended for visualization. These include: (1) the 
+preservation of relationships in the data such that cells close together 
+on the manifold are close together in the embedded space and cells 
+that are far apart on the manifold are far apart in the embedding, 
+including disconnected manifolds (for example, clusters), which 
+Diffusion component
+extrema
+End points identified
+Branch points identified
+Branch identified
+Intrinsic dimensionality
+Correlation and anticorrelation
+Anticorrelated
+(same branch)
+Correlated
+(different branch)
+n2
+n1
+n1
+n2
+n2
+n2
+n1
+n1
+Y
+X
+Q1
+Q1
+Q2
+Q2
+DistY
+DistY
+DistX
+DistX
+Branch correlation
+Low intrinsic
+dimensionality
+Intrinsic dimensionality
+High intrinsic
+dimensionality
+Time
+Time
+Stem
+cell
+Fate
+Fate A
+Fate B
+ii.
+iii.
+iii.
+ii.
+Bone marrow MARS-seq
+(Paul et al. 2015)
+iPSC CyTOF
+(Zunder et al. 2015)
+Artificial tree
+i.
+i.
+a
+b
+Component
+extrema
+Component
+extrema
+Extrema
+PHATE 2
+PHATE 2
+PHATE 1
+PHATE 2
+PHATE 2
+PHATE 3
+PHATE 1
+PHATE 1
+Reference cells
+Query cells
+Neighbors
+PHATE 2
+PHATE 1
+PHATE 1
+PHATE 2
+PHATE 1
+Non-
+extrema
+Highest
+value
+Lowest
+value
+1st component
+Highest
+value
+Lowest
+value
+2nd component
+Fig. 3 | Extracting branches and branchpoints from PHATE. a, Methods for identifying suggested end points, branch points and branches. i, PHATE 
+computes a specialized diffusion operator as an intermediate step (Fig. 2d). We use this diffusion operator to find end points. Specifically, we use the the 
+extrema of the corresponding diffusion components (eigenvectors of the diffusion operator) to identify end points16. ii, Local intrinsic dimensionality is 
+used to find branchpoints in a PHATE visual. As there are more degrees of freedom at branch points, the local intrinsic dimension is higher than through 
+the rest of a branch. iii, Cells in the PHATE embedding can be assigned to branches by considering the correlation between distances of neighbors to 
+reference cells (for example, branch points or end points). b, Detected branches in artificial tree data (i), bone-marrow scRNA-seq data17 (ii) and iPSC 
+CyTOF data18 (iii). MARS-seq, massively parallel single-cell RNA seqeuncing.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1486
+Articles
+NATuRE BioTECHnology
+should be as well separated as possible; and (2) denoising, such that 
+the low-dimensional embedding accurately represents the ground-
+truth data and is as invariant as possible to biological and technical 
+noise. DEMaP encapsulates each of these properties by comparing 
+the geodesic distances on the noiseless data to the Euclidean dis-
+tances of the embedding extracted from noisy data. An overview of 
+DEMaP is presented in Fig. 4a (Methods).
+To compare the performance of PHATE to 12 dimensionality-
+reduction methods, we simulated scRNA-seq data from Splatter25. 
+Splatter uses a parametric model to generate data with various 
+structures, such as branches or clusters. This simulated data pro-
+vides a ground-truth reference to which we can add various types of 
+noise. We then use this noisy data as input for each dimensionality-
+reduction algorithm, and quantify the degree to which each repre-
+sentation preserves local and global structures and denoises the data 
+using DEMaP. To generate a diverse set of ground-truth references, 
+we simulated 50 datasets containing clusters and 50 datasets con-
+taining branches (Methods).
+For each method, we used the default parameters and calculated 
+DEMaP on each simulated dataset using different noise settings. 
+The results are presented in Fig. 4b and Supplementary Table 3. 
+We found that PHATE had the highest DEMaP score in 22 of 24 
+comparisons and was the top-performing method overall. Uniform 
+manifold approximation and projection (UMAP) was the second 
+best performing method overall but had the highest DEMaP score 
+in only two of the comparisons, one of which is equal with PHATE. 
+We ran further tests on cluster data using the adjusted Rand index26 
+and found that on average PHATE preserves local cluster structure 
+as well as, or better than, t-SNE, UMAP and PCA (Supplementary 
+Fig. 9). From all of these results, we conclude that PHATE captures 
+the true structure of high-dimensional data more accurately than 
+existing visualization methods.
+Qualitative comparisons. In addition to the quantitative compari-
+son, we can visually compare the embeddings provided by different 
+methods. Figure 5 shows a comparison of the PHATE visualiza-
+tion to seven other methods on five single-cell datasets with known 
+trajectory (Fig. 5a,d,e) and cluster (Fig. 5b,c) structures. We see 
+that PHATE provides a clean and relatively denoised visualiza-
+tion of the data that highlights both the local and global structure: 
+local clusters or branches are visually connected to each other in 
+a global structure in each of the PHATE visualizations. Many of 
+these branches are consistent with cell types or clusters validated 
+by the authors17,18,27,28 and are also present in other visualizations 
+such as force-directed layout and t-SNE, suggesting that the struc-
+tures in the PHATE embedding reflect true structure in the dataset. 
+Noiseless
+simulation
+Noise
+0
+0.2
+0.4
+0.6
+0.8
+1.0
+Noisy
+simulation
+Geodesic
+distances
+Euclidean
+distances
+2D embeddings
+PCA, PHATE, t-SNE, etc.
+t
+a
+b
+Splatter groups
+Splatter paths
+Spearman
+S
+correlation
+c
+Spearman R
+ (geodesic, Educlidean)
+t-SNE
+t
+Dropout
+Dropout probability
+0
+0
+0.2
+0.4
+0.6
+0.8
+0
+0.2
+0.4
+Splatter paths
+Splatter groups
+0.6
+0.8
+0
+0.2
+0.4
+0.6
+0.8
+0
+0.2
+0.4
+0.6
+0.8
+0
+0.50
+0.25
+0.50
+150
+1,500
+2,850
+2,000
+10,000
+17,000
+PHATE
+UMAP
+t-SNE
+t
+t-SNE on DM
+t
+DMs
+LLE
+PCA
+Isomap
+Force-directed layout
+Monocle2
+MDS on DMs
+MDS
+0.95
+Coefficient of variation
+Number of cells retained
+Number of genes retained
+Biological variation
+Subsampled cells
+Subsampled genes
+Spearman R (geodesic, Educlidean)
+R
+Fig. 4 | PHATE most accurately represents manifold distances in a 2D embedding. a, Schematic of the performance comparison. For each method 
+and each type of corruption, Euclidean distances in the 2D embedding are compared to geodesic distances in an equivalent noiseless simulation using 
+Spearman correlation. b, Performance of 12 different methods, such as UMAP, t-SNE, and local linear embedding (LLE)6, across varying levels of corruption 
+by dropout, decreased signal-to-noise ratio (BCV), randomly subsampled cells (subsample) and randomly subsampled genes (n_genes). The mean 
+correlation of 20 runs for each configuration is shown. For further details see Supplementary Table 3. DMs, diffusion maps.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1487
+Articles
+NATuRE BioTECHnology
+However, force-directed layouts tends to give a noisier visualization 
+with fewer clear branches. Additionally, t-SNE22 tends to shatter 
+trajectories into clusters, creating the false impression that the data 
+contain natural clusters. We characterize each of these visualizations 
+in detail in Supplementary Note 2.
+We obtained similar results by comparing PHATE to eleven 
+methods on nine non-biological datasets, including four artificial 
+datasets where the ground truth was known (Supplementary Fig. 3). 
+Expanded comparisons on single-cell data, including addi-
+tional datasets and visualization methods, are also included in 
+Supplementary Fig. 8. See Supplementary Note 2 for a full discus-
+sion of each method in all of these comparisons.
+Data exploration with PHATE. PHATE can reveal the underlying 
+structure of the data for a variety of data types. Supplementary Note 3 
+discusses PHATE applied to multiple different datasets, including 
+single-nucleotide polymorphism data, microbiome data, Facebook 
+network data, Hi-C chromatin conformation data and facial images 
+(Supplementary Figs. 10 and 11). In this section, however, we show 
+the insights gained through PHATE visualization of this structure 
+for single-cell data (see Methods for details on preprocessing steps).
+We show that the identifiable trajectories in the PHATE visu-
+alization have biological meaning that can be discerned from the 
+patterns of gene expression and the mutual information between 
+gene expression and the ordering of cells along the trajectories. We 
+analyzed the mouse-bone-marrow scRNA-seq17 and iPSC CyTOF18 
+datasets described previously. Our analysis of the iPSC CyTOF data 
+is presented here while the analysis of the mouse-bone-marrow data 
+is presented in Supplementary Note 3. For both of these datasets, we 
+used our new methods for detecting branches and branch points. 
+We then ordered the cells within each trajectory using Wanderlust29 
+applied to higher-dimensional PHATE coordinates. We note that 
+ordering could also be based on other pseudotime-ordering soft-
+ware14,30–33. To estimate the strength of the relationship between 
+gene expression and cell ordering along branches, we estimated the 
+DREMI score (a weighted mutual information that eliminates biases 
+to reveal shape-agnostic relationships between two variables34) 
+between gene expression and the Wanderlust-based ordering within 
+each branch. Genes with a high DREMI score within a branch are 
+changing along the branch. We also used PHATE to analyze the 
+transcriptional heterogeneity in rod bipolar cells to demonstrate the 
+ability of PHATE to preserve cluster structure (Supplementary Note 
+3 and Supplementary Fig. 12a).
+Supplementary Figure 7c shows the mass-cytometry dataset 
+from ref. 18 that shows cellular reprogramming of mouse embry-
+onic fibroblasts to iPSCs with Oct4–GFP at a single-cell resolu-
+tion. The protein markers measure pluripotency, differentiation, 
+cell-cycle and signaling status. The cellular embedding (with 
+combined timepoints) by PHATE shows a unified embedding 
+that contains five main branches, further segmented in our visu-
+alization, each corresponding to the identified biology18. Branch 2 
+contains early reprogramming intermediates with the correct set 
+of reprogramming factors Sox2+Oct4+Klf4+Nanog+ and with rela-
+tively low CD73 at the beginning of the branch. Branch 2 splits into 
+two additional branches. Branches 4 and 6 (Supplementary Fig. 
+7) show the successful reprogramming to embryonic stem (ES)-
+cell-like lineages expressing markers such as Nanog, Oct4, Lin28, 
+Ssea1 and Epcam that are associated with the transition to pluripo-
+tency35. Branch 5 shows a lineage that is refractory to reprogram-
+ming, does not express pluripotency markers and is referred to as 
+“mesoderm-like”18.
+The other branches are similarly analyzed in Supplementary 
+Note 3. In addition, the data features can be reweighted to 
+obtain specific ‘views’ of the data (Supplementary Note 3 and 
+Supplementary Fig. 13).
+PHATE analysis of human ES cell differentiation data. To test the 
+ability of PHATE to provide novel insights in a complex biological 
+system, we generated and analyzed scRNA-seq data from human 
+ES cells differentiating as embryoid bodies (EBs)36, a system that 
+has never before been extensively analyzed at the single-cell level. 
+EB differentiation is thought to recapitulate key aspects of early 
+Out of memory:
+subsampled to 10,000 cells
+Timeout:
+subsampled to 40,000 cells
+Out of memory:
+subsampled to 10,000 cells
+Out of memory:
+subsampled to 10,000 cells
+PHATE
+PCA
+Diffusion maps
+t-SNE
+Isomap
+Force-directed
+layout
+UMAP
+Monocle2
+Paul (2015)
+(n = 2,730)
+Shekhar (2016)
+(n = 6,174)
+Zeisel (2015)
+(n = 3,005)
+Embryoid body
+(n = 16,825)
+Zunder (2016)
+(n = 220,450)
+Basophil C13
+Early basophil C12
+Dendritic cells C11
+Early erythrocyte C7
+Early monocyte C10
+Early neutrophil C9
+Eosinophil C18
+Erythrocyte C1
+Erythrocyte C2
+Erythrocyte C3
+Neutrophil C17
+Neutrophil C16
+Monocyte C15
+Monocyte C14
+Megakaryocyte C8
+Lymphoid progenitors (NK) C19
+Erythrocyte C6
+Erythrocyte C5
+Erythrocyte C4
+17
+18
+19
+21
+23
+24
+25
+26
+BC1A
+BC1B
+BC2
+BC3A
+BC3B
+BC4
+BC5A
+BC5B
+BC5C
+BC5D
+BC6
+BC7
+BC8/9_1
+BC8/9_2
+Cone PR
+Muller Glia
+Rod BC
+Rod PR
+Amacrine_1
+Amacrine_2
+25
+20
+15
+10
+5
+0
+20.0
+17.5
+15.0
+12.5
+10.0
+7.5
+5.0
+2.5
+0
+Day
+Day
+Astrocytes ependymal
+Endothelial–mural
+Interneurons
+Microglia
+Oligodendrocytes
+Pyramidal CA1
+Pyramidal SS
+a
+b
+c
+d
+e
+Fig. 5 | Comparison of PHATE to other visualization methods on biological datasets. Columns represent different visualization methods, rows  
+different datasets.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1488
+Articles
+NATuRE BioTECHnology
+embryogenesis and has been successfully used as the first step in 
+differentiation protocols for certain types of neurons, astrocytes 
+and oligodendrocytes37–40, hematopoietic, endothelial and muscle 
+cells41–49, hepatocytes and pancreatic cells50,51, and germ cells52,53. 
+However, the developmental trajectories through which these early 
+lineage precursors emerge from human ES cells, as well as their cel-
+lular and molecular identities, remain largely unknown, particularly 
+in human models.
+We measured approximately 31,000 cells, equally distributed 
+over a 27-d differentiation time course (Supplementary Fig. 14a; 
+Methods). Samples were collected at 3-d intervals and pooled for 
+measurement on the 10x Chromium platform. The PHATE embed-
+ding of the EB data revealed a highly ordered and clean cellular 
+structure dominated by continuous progressions (Figs. 1c and 6a), 
+unlike other methods such as PCA or t-SNE (Supplementary Fig. 8). 
+Exploratory analysis of this system using PHATE uncovered a com-
+prehensive map of four major germ layers with both known and 
+new differentiation intermediates that were not captured with other 
+visualization methods.
+A comprehensive lineage map of embryoid bodies from PHATE. 
+Importantly, PHATE retained global structure and organization 
+of the data as evidenced by the retention of a strong time trend in 
+the embedding, although sample time was not included in creating 
+the embedding. Furthermore, PHATE revealed greater phenotypic 
+diversity at later time points as seen by the larger space encom-
+passed by the embedding at days 18 to 27 (Fig. 1c).
+This phenotypic heterogeneity was further analyzed by both 
+an automated analysis (Supplementary Note 4, Fig. 6a and 
+Supplementary Tables 4 and 5) and by manual examination of the 
+embedding in conjunction with the established literature on germ-
+layer development (Supplementary Fig. 14b). For the manual analy-
+ses, we used 80 markers from the literature to identify populations 
+along the PHATE map, which gave rise to a detailed germ-layer 
+specification map (Fig. 6b and Supplementary Videos 1, 2 and 3). 
+These populations are shown on the PHATE visualization in Fig. 6c. 
+In the lineage tree, the dots are the populations and the arrows rep-
+resent transitions between the populations. Our map shows in detail 
+how human ES cells give rise to germ-layer derivatives via a con-
+tinuum of defined intermediate states.
+Novel transitional populations in embryoid bodies. The com-
+prehensive nature of the lineage map generated from the PHATE 
+embedding allowed us to identify novel transitional populations 
+that have not yet been characterized. Three new precursor states 
+were identified in both manual and automated analyses: a bipotent 
+neural crest and neural progenitor precursor, an endodermal pre-
+cursor and a cardiac precursor.
+Within the ectodermal lineage, differentiation begins with the 
+induction of preneuroectoderm state characterized by downregu-
+laton of POU5F1 and induction of OTX2. This state is resolved 
+into two precursors, neuroectoderm 1 (expressing GBX2, ZIC2 
+and ZIC5) and neuroectoderm 2 (expressing GBX2, OLIG2 and 
+HOXD1). While neuroectoderm 1 appeared to develop along the 
+canonical neuroectoderm specification route and expressed a set 
+of well-established anterior neuroectoderm markers (ZIC2, ZIC5, 
+PAX6, GLI3, SIX3 and SIX6), neuroectoderm 2 gave rise to a bipo-
+tent precursor expressing HOXA2 and HOXB1 that subsequently 
+separated into the neural crest and neural progenitor branches. 
+Given its potential to generate both neuroectoderm and neural crest 
+cell types, the precursor expressing HOXA2 and HOXB1 could rep-
+resent the equivalent of the neural plate border cells that have been 
+defined in model organisms54,55.
+Within the endoderm branch, the canonical precusors expressing 
+EOMES, FOXA2 and SOX17 was clustered together with a new pre-
+cusor that expressed GATA3, SATB1 and KLF8 but did not express 
+EOMES or FOXA2, which further differentiated into cells express-
+ing the posterior endoderm markers NKX2-1, CDX2, ASCL2 and 
+KLF5. Finally, a new cardiac precursor cell expressing T (TBXT), 
+GATA4, CER1 and PROX1 was identified within the mesoderm lin-
+eage that gave rise to cells expressing TNNT2 via a differentiation 
+intermediate that expressed GATA6 and HAND1.
+A more detailed analysis of the new and canonical cell types 
+derived from the PHATE embedding is given in Supplementary 
+Note 4.
+Experimental validation of PHATE-identified lineages. We next 
+used the ability of PHATE to extract data on specific regions within 
+the visualization to define a set of surface markers for the isolation 
+and molecular characterization of specific cell populations within 
+the EB differentiation process.
+We focused on two specific regions that correspond to the neu-
+ral crest branch (sub-branch iii; Fig. 6a) and cardiac precursor 
+sub-branch within the mesoderm branch (sub-branch vii; Fig. 6a). 
+Differential expression analysis identified a set of candidate markers 
+for each region (Figs. 6d,e). We focused on markers with a high Earth 
+mover’s distance (EMD; Methods)56 score in the targeted sub-branch 
+and low EMD scores in all other sub-branches. On the basis of these 
+analyses and the availability of antibodies, ITGA4 (also known as 
+CD49D) was chosen for the neural crest (the highest scoring sur-
+face marker for sub-branch iii) while F3 (also known as CD142) and 
+CD82 were chosen for cardiac precursors (among the top 6% of sur-
+face markers and the top 3% of all genes by EMD). We FACS purified 
+CD49d+CD63− and CD82+CD142+ cells and performed bulk RNA-
+seq (Supplementary Fig. 14f) on these sorted populations.
+To verify that we isolated the correct regions, we calculated 
+the Spearman correlation between the gene-expression pattern 
+of each cell and the bulk RNA-seq data from the CD49d+CD63− 
+sorted cells (Figs. 6f and Supplementary Fig. 14d). The correlation 
+coefficient was highest in the neural crest branch (sub-branch iii), 
+which corresponded to the highest expression of CD49d. Similar 
+results were obtained for the cardiac precursor cells (Figs. 6f and 
+Supplementary Fig. 14e).
+Taken together, our analyses show that PHATE has the potential 
+to greatly accelerate the pace of biological discovery by suggesting 
+hypotheses in the form of finely grained populations and identify-
+ing markers with which to isolate populations. These populations 
+can be probed further using alternative measurements such as epi-
+genetic or protein-expression assays.
+Discussion
+With large amounts of high-dimensional, high-throughput biologi-
+cal data being generated in many types of biological systems, there 
+is a growing need for interpretable visualizations that can repre-
+sent structures in data without strong prior assumptions. However, 
+most existing methods are highly deficient at retaining structures 
+of interest in biology. These include clusters, trajectories or pro-
+gressions of various dimensionality, hybrids of the two, as well as 
+local and global nonlinear relations in data. Furthermore, existing 
+methods have trouble contending with the sizes of modern datasets 
+and the high degree of noise inherent to biological datasets. PHATE 
+provides a unique solution to these problems by creating a diffu-
+sion-based informational geometry from the data, and by preserv-
+ing a divergence metric between data points that is sensitive to near 
+and far manifold-intrinsic distances in the data space. Additionally, 
+PHATE is able to offer clean and denoised visualizations because 
+the information geometry created in PHATE is based on data dif-
+fusion dynamics, which are robust to noise. Thus, PHATE reveals 
+intricate local as well as global structure in a denoised way.
+We applied PHATE to a wide variety of datasets, including sin-
+gle-cell CyTOF and RNA-seq data, as well as gut microbiome and 
+single-nucleotide polymorphism data, where the data points are 
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1489
+Articles
+NATuRE BioTECHnology
+EMD scores
+ii. Intrinsic dimension
+Selected
+branch points
+a
+Top 2%
+Top 2%
+Correlation = 0.76
+Correlation = 0.65
+Top 2%
+Top 2%
+Mean single-cell
+expression
+Bulk RNA-seq
+expression
+Sorted cardiac progenitors
+(CD82, F3)
+Sorted neural crest cells
+(ITGA4)
+Mean single-cell
+expression
+b
+Bulk RNA-seq
+expression
+EMD scores
+iii. 10 sub-branches
+i. 30 clusters
+Neural crest cells
+(sub-branch iii)
+Cardiac progenitors
+(sub-branch vii)
+e
+f
+Clusters
+ESC
+EN
+NE
+NC
+ME
+Sub-branches 
+Sub-branches 
+EMD scores
+High
+Low
+d
+ESCs
+NANOG
+POU5F1
+PS
+Pre-NE
+ME
+EN
+NE-2
+NE-1
+NE-1
+NE/NC
+EN-1
+EN-2
+Cardiac-1
+Cardiac-2
+Hemangioblast
+Lateral plate ME
+Epicardial precursors
+Smooth muscle precursors
+Cardiac precursors
+Neuronal subtypes
+EOMES
+MIXL1
+CER1
+SATB1
+POU5F1
+OTX2
+ARID3A
+T
+GBX2
+OLIG3
+HOXD1
+GBX2
+ZIC2/5
+TBX5, HOXD9, MYC
+NKX2-5, LEF1, MYC
+ T, CER1, GATA4
+GATA3, SATB1
+SOX15
+FOXA2, SOX17
+ ZIC2/5, GLI3, 
+LHX2/5, PAX6, SIX3/6
+TAL1, HOXB4, SOX17, 
+CD34, PECAM1
+WT1
+TBX18, SIX2, 
+TBX15, PDGFRA
+CDX2, ASCL2, KLF5
+NKX2-1
+GATA6 
+GATA5
+TNNT2
+KLF7, ISL1, DLX1
+ONECUT1/2 
+OLIG1, NPAS1, 
+LHX2, NR2F1
+OLIG1, NPAS1, 
+DMRT3, LMX1A
+NKX2-8, EN2, 
+SOX1
+PAX6, ZBTB16
+PAX3
+FOXD3
+SOX9
+SOX10
+NES
+MAP2
+HOXA2
+HOXB1
+NPs
+NC
+Posterior EN
+T
+ESCs
+PS
+EN-1
+EN-2
+Post. EN
+ME
+LP ME
+EPs
+H
+SMPs
+EN
+EC-1
+EC-2
+C-1
+C-2
+CPs
+Pre-NE
+NE-1
+NE-2
+NE/NC
+NC
+NP
+NS-1
+NS-2
+NS-3
+NS-4
+NS-5
+c
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+i
+ii
+iii
+iv
+v
+vi
+vii
+viii
+ix
+x
+TAL1
+CD34
+PECAM1
+HOXD1
+HOXB4
+HOXD9
+HAND1
+GATA6
+GATA5
+TNNT2
+TBX18
+TBX15
+PDGFRA
+SIX2
+TBX5
+WT1
+MYC
+LEF1
+SOX10
+FOXD3
+PAX3
+SOX9
+HOXA2
+OLIG3
+ONECUT2
+KLF7
+ONECUT1
+MAP2
+ISL1
+DLX1
+HOXB1
+NR2F1
+LMX1A
+DMRT3
+OLIG1
+PAX6
+NPAS1
+SOX1
+NKX2-8
+EN2
+ZBTB16
+SOX17
+FOXA2
+EOMES
+GATA4
+ASCL2
+CDX2
+ARID3A
+KLF5
+RFX6
+NKX2-1
+SOX15
+TP63
+GATA3
+SATB1
+CER1
+LHX5
+SIX3
+LHX2
+GLI3
+SIX6
+NES
+GBX2
+ZIC2
+NANOG
+MIXL1
+OTX2
+POU5F1
+ZIC5
+T
+1 2 3 4 5 6 201618 1917 7
+9 10 1112 1314 15 2123 2425 262728 29 30 22
+8
+SLC44A1
+ATP1B3
+RHAG
+MCAM
+ITGA4
+NGFR
+GYPC
+CXCR4
+CLEC10A
+MF12
+BST2
+CD52
+PVRL2
+CD59
+CD99
+IL13RA1
+PTGFRN
+PDGFRA
+DDR2
+PDGFRB
+i
+ii
+iii iv v vi vii viii ix x
+i
+ii
+iii iv v vi vii viii ix x
+PDGFRB
+DDR2
+CD164
+CD248
+MRC2
+LIFR
+LRP1
+IL6ST
+THBD
+ART4
+DPP4
+IL6R
+IL1R2
+TNFRSF1A
+FGFR2
+CD63
+CD52
+BST2
+CD82
+F3
+Fig. 6 | PHATE analysis of embryoid body scRNA-seq data with n = 16,825 cells. a, Intrinsic dimension of PHATE embedding identifes branches. i, 
+The PHATE visualization colored by clusters;. Clustering is done on a ten-dimensional PHATE embedding. The number of cells in each cluster is given 
+in Supplementary Table 5. ii) The PHATE visualization colored by estimated local intrinsic dimensionality with selected branch points highlighted. iii) 
+Branches and sub-branches chosen from contiguous clusters for analysis. b, Lineage tree of the EB system determined from the PHATE analysis showing 
+ES cells (ESCs), the primitive streak (PS), mesoderm (ME), endoderm (EN), neuroectoderm (NE), neural crest (NC), neural progenitors (NPs) and others. 
+Red font indicates new cell precursors. See Supplementary Videos 1, 2 and 3 for 3D PHATE visualizations of each stage in the tree. c, PHATE embedding 
+overlaid with each of the populations in the lineage tree. Other abbreviations include lateral plate mesoderm (LP ME), hemangioblast (H), cardiac (C), 
+epicardial precursors (EPs), smooth muscle precursors (SMPs), cardiac precursors (CPs) and neuronal subtypes (NS). d, Heat map showing the EMD 
+score between the cluster distribution and the background distribution for each gene. Relevant genes for identifying the main lineages were manually 
+identified. Genes are organized according to their maximum EMD score. The number of cells in each cluster is given in Supplementary Table 5. e, The EMD 
+scores of the top scoring surface markers in the targeted sub-branches (sub-branches iii and vii). f, Scatter plots of the bulk transcription factor expression 
+versus the mean single-cell transcription factor expression in sub-branches iii (left, n = 2,537 cells) and vii (right, n = 1,314 cells). The Spearman correlation 
+coefficients are calculated for n = 1,213 transcription factors.
+Nature Biotechnology | VOL 37 | December 2019 | 1482–1492 | www.nature.com/naturebiotechnology
+1490
+Articles
+NATuRE BioTECHnology
+subjects rather than cells. We also tested PHATE on network data, 
+such as Hi-C and Facebook networks. In each case, PHATE was able 
+to reveal structures of visual interest to humans that other methods 
+entirely miss. Moreover, we have implemented PHATE in a scalable 
+way that enables it to process millions of data points in a matter of 
+hours. Hence, PHATE can efficiently handle the datasets that are 
+now being produced using scRNA-seq technologies.
+To showcase the ability of PHATE to explore data generated in 
+new systems, we applied PHATE to our newly generated human EB 
+differentiation dataset consisting of roughly 31,000 cells sampled 
+over a differentiation time course. We found that PHATE success-
+fully resolves cellular heterogeneity and correctly maps all germ-
+layer lineages and branches on the basis of scRNA-seq data alone, 
+without any additional assumptions on the data. Through detailed 
+subpopulation and gene-expression analysis along these branches 
+we identified both canonical and new differentiation intermediates. 
+The insights obtained with PHATE in this system will be a valu-
+able resource for researchers working on early human development, 
+human ES cells and their regenerative medicine applications.
+We expect numerous biological, but also non-biological, data 
+types to benefit from PHATE, includin
+
+===== [NEWS] Moon2019_NatBiotechnol_PHATE+SingleCell =====
+
+1423
+news & views
+Nature Biotechnology | VOL 37 | December 2019 | 1421–1424 | www.nature.com/naturebiotechnology
+COMPUTATIONAL BIOLOGY
+Exploring a world of a thousand dimensions
+PHATE enhances the visualization of high-dimensional data.
+Catalina A. Vallejos
+D
+imensionality reduction is often 
+used to interpret complex biological 
+datasets. For example, gene 
+expression profiles obtained from large 
+numbers of single cells are reduced to two- 
+or three-dimensional representations that 
+reveal underlying biological structures of 
+the data. However, current dimensionality 
+reduction methods, such as t-distributed 
+stochastic neighbor embedding (t-SNE)1, 
+may not preserve global or local data 
+structure, and they can be sensitive to noise 
+or computationally expensive. In this issue, 
+Moon et al.2 address all these limitations 
+with PHATE (Potential of Heat-diffusion 
+for Affinity-based Transition Embedding), 
+an improved nonlinear method for 
+dimensionality reduction.
+A wide range of dimensionality reduction 
+methods exist. Linear methods, such as 
+principal component analysis (PCA), tend 
+to preserve global data structure (e.g., 
+the separation between clusters), but can 
+fail to highlight local similarities (e.g., 
+within clusters). In contrast, nonlinear 
+methods, such as t-SNE, typically capture 
+local structure but might distort global 
+relationships. PHATE optimizes data 
+visualization to a prespecified number of 
+dimensions. Benchmarking shows that 
+it preserves both local and global data 
+structures equally well (Fig. 1).
+PHATE first calculates the Euclidean 
+distance between pairs of data points,  
+such as single-cell-level expression profiles. 
+A nonlinear transformation is then used  
+to convert these distances into ‘local 
+affinities’ that capture the similarity  
+between nearby data points. Next, PHATE 
+quantifies long-range links between data 
+points using data diffusion, a method 
+previously applied to infer cellular 
+developmental trajectories from single-cell 
+RNA sequencing (scRNA-seq) data3.  
+PHATE output is visualized by multi-
+dimensional scaling, a technique that 
+embeds transition probabilities in a 
+prespecified number of dimensions.
+Moon et al.2 assess the ability of PHATE 
+to preserve data structure by studying 
+synthetic datasets with known ground truth. 
+This includes datasets that emulate the 
+properties of real scRNA-seq data, as well as 
+more general cases, including benchmark 
+datasets that are widely used in the machine 
+learning literature. In these examples, 
+PHATE succeeded in reconstructing 
+different types of structures, some of which 
+are not well characterized by existing tools. 
+For example, PCA was unable to visually 
+separate known cell clusters in a synthetic 
+scRNA-seq dataset. The authors also tested 
+PHATE on several non-synthetic datasets, 
+including molecular data (such as Hi-C and 
+gut microbiome data) and non-biological 
+data (a social network and facial images). 
+Finally, they generated an scRNA-seq dataset 
+for ~31,000 human embryonic stem cells 
+across a differentiation time course and 
+show that PHATE outperforms PCA and 
+t-SNE and visually highlights novel rare cell 
+subpopulations, such as cardiac precursors.
+PHATE is implemented in R, Python  
+and Matlab, which will enable adoption 
+by a wide range of users4. Unlike some 
+dimensionality reduction methods, it 
+scales to very large datasets—an important 
+consideration when international efforts such 
+as the Human Cell Atlas are producing vast 
+amounts of scRNA-seq data. Moon et al.2  
+provide a scalable implementation  
+of PHATE and find that the approximation 
+outputs similar results to those obtained 
+Heterogeneity caused by
+Cell types or states
+Gradual transitions
+Local heterogeneity within cell type
+Cells
+Genes
+Dimension 1
+Dimension 2
+Dimension 1
+Dimension 2
+Dimension 1
+Dimension 2
+Fig. 1 | Uncovering biological structure in scRNA-seq data. The data generated by scRNA-seq 
+experiments can be represented as a high-dimensional matrix containing the expression profiles of 
+thousands of genes. In recent years, increasingly large samples have been measured, growing from 
+hundreds to thousands and even millions of cells. Dimensionality reduction can reveal different types 
+of biological structure, including distinct cell subtypes or states (left) and gradual transitions through 
+a process, such as cell cycle or cell differentiation (middle). Locally, within a seemingly homogeneous 
+population, cell-to-cell heterogeneity may be due to intrinsic or extrinsic sources of noise (right). Robust, 
+scalable computational tools are critical to unlocking these structures.
+1424
+news & views
+Nature Biotechnology | VOL 37 | December 2019 | 1421–1424 | www.nature.com/naturebiotechnology
+with the original algorithm while  
+enabling a substantial reduction in  
+running times. This version visualized an 
+scRNA-seq dataset on 1.3 million cells in 
+approximately 2.5 h.
+Open challenges remain. For example, 
+the authors do not explore in detail the 
+impact of data preprocessing tasks, such as 
+normalization and transformation. We have 
+shown that different strategies for scRNA-
+seq data normalization can affect the results 
+of differential expression tests5, and Townes 
+et al.6 have shown that data transformations 
+can distort the structure recovered by 
+low-dimensional representations. Another 
+challenge is to select which features are 
+used as input and to determine how this 
+choice affects the visual interpretation 
+of low-dimensional representations 
+(sometimes referred to as “Rorschach tests”). 
+For instance, PHATE recovers different 
+structures in induced pluripotent stem cells 
+when marker genes associated with specific 
+biological processes (such as cell cycle) 
+are assigned a higher weight. Similarly, a 
+recent preprint7 reports that built-in feature 
+selection can improve clustering analyses. 
+Further investigation of these aspects 
+(possibly in combination) in PHATE and 
+other methods ought to provide a better 
+understanding of the methods’ strengths  
+and limitations.
+More than one hundred tools for 
+scRNA-seq dimensionality reduction and 
+visualization have been developed4. A crucial 
+task ahead is to implement reproducible 
+benchmarking schemes for these methods8 
+on datasets with known ground truth (such 
+as in ref. 9). This approach will identify 
+the most robust methods for extracting 
+knowledge from complex, high-dimensional 
+biological data.
+❐
+Catalina A. Vallejos1,2
+1MRC Human Genetics Unit, Institute of Genetics 
+and Molecular Medicine, University of Edinburgh, 
+Edinburgh, UK. 2The Alan Turing Institute,  
+London, UK.  
+e-mail: catalina.vallejos@igmm.ed.ac.uk
+Published online: 3 December 2019 
+https://doi.org/10.1038/s41587-019-0330-9
+References
+	1.	 van der Maaten, L. & Hinton, G. J. Mach. Learn. Res. 9, 
+2579–2605 (2008).
+	2.	 Moon, K. et al. Nat. Biotechnol. https://doi.org/10.1038/s41587-
+019-0336-3 (2019).
+	3.	 Haghverdi, L., Buettner, F. & Theis, F. J. Bioinformatics 31, 
+2989–2998 (2015).
+	4.	 Zappia, L., Phipson, B. & Oshlack, A. PLoS Comput. Biol. 14, 
+e1006245 (2018).
+	5.	 Vallejos, C. A., Risso, D., Scialdone, A., Dudoit, S. & Marioni, J. C. 
+Nat. Methods 14, 565–571 (2017).
+	6.	 Townes, F.W., Hicks, S.C., Aryee, M.J. & Irizarry, R.A. Preprint at 
+bioRxiv, https://doi.org/10.1101/574574 (2019).
+	7.	 Dumitrascu, B., Villar, S., Mixon, D.G. & Engelhardt, B.E. 
+Preprint at bioRxiv, https://doi.org/10.1101/599654 (2019).
+	8.	 Weber, L. M. et al. Genome Biol. 20, 125 (2019).
+	9.	 Tian, L. et al. Nat. Methods 16, 479–487 (2019).
+Competing interests
+The author declares no competing interests.
+
+
+=====
